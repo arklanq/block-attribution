@@ -68,9 +68,8 @@ export function checkPushedCommits(
     if (!localSha || !remoteSha || ZERO_SHA.test(localSha)) {
       continue;
     }
-    const range = ZERO_SHA.test(remoteSha)
-      ? [localSha, "--not", `--remotes=${remoteName}`]
-      : [`${remoteSha}..${localSha}`];
+    // Skip commits the remote already has, e.g. from main after a rebase, not only those on the old branch tip.
+    const range = [localSha, "--not", ...(ZERO_SHA.test(remoteSha) ? [] : [remoteSha]), `--remotes=${remoteName}`];
     const output = gitLog(cwd, range, runner);
     if (output !== undefined) {
       problems.push(...commitProblems(output, patterns));
